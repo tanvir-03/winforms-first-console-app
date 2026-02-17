@@ -1,4 +1,5 @@
-﻿using WinFormsFirstApp.Models;
+﻿using System.ComponentModel;
+using WinFormsFirstApp.Models;
 using WinFormsFirstApp.Services;
 
 namespace WinFormsFirstApp
@@ -7,6 +8,9 @@ namespace WinFormsFirstApp
     {
         private readonly ProductRepository _repository;
         private readonly BindingSource _bindingSource;
+        private readonly List<Product> _allProducts = new();
+        private const int PageSize = 8;
+        private int _currentPage = 1;
 
         public ProductForm()
         {
@@ -17,6 +21,11 @@ namespace WinFormsFirstApp
 
             ConfigureGrid();
             Shown += ProductForm_Shown;
+            searchTextBox.TextChanged += (_, _) => ApplyFilters();
+            typeFilterComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
+            sortComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
+            prevPageButton.Click += (_, _) => ChangePage(-1);
+            nextPageButton.Click += (_, _) => ChangePage(1);
         }
 
         private void ProductForm_Shown(object? sender, EventArgs e)
@@ -24,8 +33,10 @@ namespace WinFormsFirstApp
             try
             {
                 _repository.Load();
-                _bindingSource.DataSource = _repository.Items;
-                dataGridView1.DataSource = _bindingSource;
+                LoadProductsFromRepository();
+                PopulateTypeFilter();
+                sortComboBox.SelectedIndex = 0;
+                ApplyFilters(resetPage: true);
             }
             catch (Exception ex)
             {
@@ -50,6 +61,9 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Add(dialog.Result);
+                    LoadProductsFromRepository();
+                    PopulateTypeFilter();
+                    ApplyFilters(resetPage: true);
                 }
                 catch (Exception ex)
                 {
@@ -75,7 +89,9 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Update(dialog.Result);
-                    _bindingSource.ResetBindings(false);
+                    LoadProductsFromRepository();
+                    PopulateTypeFilter();
+                    ApplyFilters();
                 }
                 catch (Exception ex)
                 {
@@ -102,6 +118,9 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Delete(selected);
+                    LoadProductsFromRepository();
+                    PopulateTypeFilter();
+                    ApplyFilters(resetPage: true);
                 }
                 catch (Exception ex)
                 {
@@ -115,10 +134,96 @@ namespace WinFormsFirstApp
         {
             if (_bindingSource.Current is Product current)
             {
-                return current;
+                return _repository.Items.FirstOrDefault(item => item.Id == current.Id);
             }
 
             return null;
+        }
+
+        private void LoadProductsFromRepository()
+        {
+            _allProducts.Clear();
+            _allProducts.AddRange(_repository.Items);
+        }
+
+        private void PopulateTypeFilter()
+        {
+            var selected = typeFilterComboBox.SelectedItem?.ToString();
+            var types = _allProducts.Select(product => product.Type)
+                .Where(type => !string.IsNullOrWhiteSpace(type))
+                .Distinct()
+                .OrderBy(type => type)
+                .ToList();
+
+            typeFilterComboBox.Items.Clear();
+            typeFilterComboBox.Items.Add("All");
+            foreach (var type in types)
+            {
+                typeFilterComboBox.Items.Add(type);
+            }
+
+            if (selected != null && typeFilterComboBox.Items.Contains(selected))
+            {
+                typeFilterComboBox.SelectedItem = selected;
+            }
+            else
+            {
+                typeFilterComboBox.SelectedIndex = 0;
+            }
+        }
+
+        private void ApplyFilters(bool resetPage = false)
+        {
+            if (resetPage)
+            {
+                _currentPage = 1;
+            }
+
+            var query = _allProducts.AsEnumerable();
+            var search = searchTextBox.Text.Trim();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var lowered = search.ToLowerInvariant();
+                query = query.Where(product =>
+                    product.Name.ToLowerInvariant().Contains(lowered) ||
+                    product.Type.ToLowerInvariant().Contains(lowered));
+            }
+
+            var typeFilter = typeFilterComboBox.SelectedItem?.ToString();
+            if (!string.IsNullOrWhiteSpace(typeFilter) && typeFilter != "All")
+            {
+                query = query.Where(product => product.Type == typeFilter);
+            }
+
+            query = sortComboBox.SelectedIndex switch
+            {
+                1 => query.OrderByDescending(product => product.Name),
+                2 => query.OrderBy(product => product.Quantity),
+                3 => query.OrderByDescending(product => product.Quantity),
+                _ => query.OrderBy(product => product.Name)
+            };
+
+            var filtered = query.ToList();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)PageSize));
+            _currentPage = Math.Min(_currentPage, totalPages);
+
+            var pageItems = filtered
+                .Skip((_currentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToList();
+
+            _bindingSource.DataSource = new BindingList<Product>(pageItems);
+            dataGridView1.DataSource = _bindingSource;
+
+            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
+            prevPageButton.Enabled = _currentPage > 1;
+            nextPageButton.Enabled = _currentPage < totalPages;
+        }
+
+        private void ChangePage(int delta)
+        {
+            _currentPage += delta;
+            ApplyFilters();
         }
     }
 }

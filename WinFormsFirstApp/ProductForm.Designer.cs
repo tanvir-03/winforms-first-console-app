@@ -20,10 +20,19 @@
             addProductButton = new Button();
             editProductButton = new Button();
             deleteProductButton = new Button();
+            searchLabel = new Label();
+            searchTextBox = new TextBox();
+            typeFilterLabel = new Label();
+            typeFilterComboBox = new ComboBox();
+            sortLabel = new Label();
+            sortComboBox = new ComboBox();
             dataGridView1 = new DataGridView();
             Column1 = new DataGridViewTextBoxColumn();
             Column3 = new DataGridViewTextBoxColumn();
             Column4 = new DataGridViewTextBoxColumn();
+            prevPageButton = new Button();
+            nextPageButton = new Button();
+            pageLabel = new Label();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -57,15 +66,69 @@
             deleteProductButton.UseVisualStyleBackColor = true;
             deleteProductButton.Click += deleteProductButton_Click;
             // 
+            // searchLabel
+            // 
+            searchLabel.AutoSize = true;
+            searchLabel.Location = new Point(390, 20);
+            searchLabel.Name = "searchLabel";
+            searchLabel.Size = new Size(53, 20);
+            searchLabel.TabIndex = 3;
+            searchLabel.Text = "Search";
+            // 
+            // searchTextBox
+            // 
+            searchTextBox.Location = new Point(450, 16);
+            searchTextBox.Name = "searchTextBox";
+            searchTextBox.PlaceholderText = "Name or type";
+            searchTextBox.Size = new Size(150, 27);
+            searchTextBox.TabIndex = 4;
+            // 
+            // typeFilterLabel
+            // 
+            typeFilterLabel.AutoSize = true;
+            typeFilterLabel.Location = new Point(610, 20);
+            typeFilterLabel.Name = "typeFilterLabel";
+            typeFilterLabel.Size = new Size(41, 20);
+            typeFilterLabel.TabIndex = 5;
+            typeFilterLabel.Text = "Type";
+            // 
+            // typeFilterComboBox
+            // 
+            typeFilterComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            typeFilterComboBox.FormattingEnabled = true;
+            typeFilterComboBox.Location = new Point(660, 16);
+            typeFilterComboBox.Name = "typeFilterComboBox";
+            typeFilterComboBox.Size = new Size(120, 28);
+            typeFilterComboBox.TabIndex = 6;
+            // 
+            // sortLabel
+            // 
+            sortLabel.AutoSize = true;
+            sortLabel.Location = new Point(20, 50);
+            sortLabel.Name = "sortLabel";
+            sortLabel.Size = new Size(35, 20);
+            sortLabel.TabIndex = 7;
+            sortLabel.Text = "Sort";
+            // 
+            // sortComboBox
+            // 
+            sortComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            sortComboBox.FormattingEnabled = true;
+            sortComboBox.Items.AddRange(new object[] { "Name (A-Z)", "Name (Z-A)", "Quantity (Low-High)", "Quantity (High-Low)" });
+            sortComboBox.Location = new Point(60, 46);
+            sortComboBox.Name = "sortComboBox";
+            sortComboBox.Size = new Size(200, 28);
+            sortComboBox.TabIndex = 8;
+            // 
             // dataGridView1
             // 
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Column1, Column3, Column4 });
-            dataGridView1.Location = new Point(20, 60);
+            dataGridView1.Location = new Point(20, 80);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 51;
-            dataGridView1.Size = new Size(760, 360);
-            dataGridView1.TabIndex = 3;
+            dataGridView1.Size = new Size(760, 320);
+            dataGridView1.TabIndex = 9;
             // 
             // Column1
             // 
@@ -91,12 +154,48 @@
             Column4.Name = "Column4";
             Column4.Width = 120;
             // 
+            // prevPageButton
+            // 
+            prevPageButton.Location = new Point(20, 415);
+            prevPageButton.Name = "prevPageButton";
+            prevPageButton.Size = new Size(80, 28);
+            prevPageButton.TabIndex = 10;
+            prevPageButton.Text = "Prev";
+            prevPageButton.UseVisualStyleBackColor = true;
+            // 
+            // nextPageButton
+            // 
+            nextPageButton.Location = new Point(110, 415);
+            nextPageButton.Name = "nextPageButton";
+            nextPageButton.Size = new Size(80, 28);
+            nextPageButton.TabIndex = 11;
+            nextPageButton.Text = "Next";
+            nextPageButton.UseVisualStyleBackColor = true;
+            // 
+            // pageLabel
+            // 
+            pageLabel.AutoSize = true;
+            pageLabel.Location = new Point(210, 420);
+            pageLabel.Name = "pageLabel";
+            pageLabel.Size = new Size(88, 20);
+            pageLabel.TabIndex = 12;
+            pageLabel.Text = "Page 1 of 1";
+            // 
             // ProductForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(800, 470);
+            Controls.Add(pageLabel);
+            Controls.Add(nextPageButton);
+            Controls.Add(prevPageButton);
             Controls.Add(dataGridView1);
+            Controls.Add(sortComboBox);
+            Controls.Add(sortLabel);
+            Controls.Add(typeFilterComboBox);
+            Controls.Add(typeFilterLabel);
+            Controls.Add(searchTextBox);
+            Controls.Add(searchLabel);
             Controls.Add(deleteProductButton);
             Controls.Add(editProductButton);
             Controls.Add(addProductButton);
@@ -112,9 +211,18 @@
         private Button addProductButton;
         private Button editProductButton;
         private Button deleteProductButton;
+        private Label searchLabel;
+        private TextBox searchTextBox;
+        private Label typeFilterLabel;
+        private ComboBox typeFilterComboBox;
+        private Label sortLabel;
+        private ComboBox sortComboBox;
         private DataGridView dataGridView1;
         private DataGridViewTextBoxColumn Column1;
         private DataGridViewTextBoxColumn Column3;
         private DataGridViewTextBoxColumn Column4;
+        private Button prevPageButton;
+        private Button nextPageButton;
+        private Label pageLabel;
     }
 }

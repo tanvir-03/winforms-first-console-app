@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using WinFormsFirstApp.Models;
 using WinFormsFirstApp.Services;
 
@@ -7,6 +8,9 @@ namespace WinFormsFirstApp
     {
         private readonly CustomerRepository _repository;
         private readonly BindingSource _bindingSource;
+        private readonly List<Customer> _allCustomers = new();
+        private const int PageSize = 8;
+        private int _currentPage = 1;
 
         public CustomerForm()
         {
@@ -17,6 +21,10 @@ namespace WinFormsFirstApp
 
             ConfigureGrid();
             Shown += CustomerForm_Shown;
+            searchTextBox.TextChanged += (_, _) => ApplyFilters();
+            sortComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
+            prevPageButton.Click += (_, _) => ChangePage(-1);
+            nextPageButton.Click += (_, _) => ChangePage(1);
         }
 
         private void CustomerForm_Shown(object? sender, EventArgs e)
@@ -24,8 +32,9 @@ namespace WinFormsFirstApp
             try
             {
                 _repository.Load();
-                _bindingSource.DataSource = _repository.Items;
-                dataGridView1.DataSource = _bindingSource;
+                LoadCustomersFromRepository();
+                sortComboBox.SelectedIndex = 0;
+                ApplyFilters(resetPage: true);
             }
             catch (Exception ex)
             {
@@ -50,6 +59,8 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Add(dialog.Result);
+                    LoadCustomersFromRepository();
+                    ApplyFilters(resetPage: true);
                 }
                 catch (Exception ex)
                 {
@@ -75,7 +86,8 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Update(dialog.Result);
-                    _bindingSource.ResetBindings(false);
+                    LoadCustomersFromRepository();
+                    ApplyFilters();
                 }
                 catch (Exception ex)
                 {
@@ -102,6 +114,8 @@ namespace WinFormsFirstApp
                 try
                 {
                     _repository.Delete(selected);
+                    LoadCustomersFromRepository();
+                    ApplyFilters(resetPage: true);
                 }
                 catch (Exception ex)
                 {
@@ -115,10 +129,76 @@ namespace WinFormsFirstApp
         {
             if (_bindingSource.Current is Customer current)
             {
-                return current;
+                return _repository.Items.FirstOrDefault(item => item.Id == current.Id);
             }
 
             return null;
+        }
+
+        private void LoadCustomersFromRepository()
+        {
+            _allCustomers.Clear();
+            _allCustomers.AddRange(_repository.Items);
+        }
+
+        private void ApplyFilters(bool resetPage = false)
+        {
+            if (resetPage)
+            {
+                _currentPage = 1;
+            }
+
+            var query = _allCustomers.AsEnumerable();
+            var search = searchTextBox.Text.Trim();
+            var searchDigits = new string(search.Where(char.IsDigit).ToArray());
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var lowered = search.ToLowerInvariant();
+                query = query.Where(customer =>
+                    customer.Name.ToLowerInvariant().Contains(lowered) ||
+                    customer.Email.ToLowerInvariant().Contains(lowered) ||
+                    customer.Address.ToLowerInvariant().Contains(lowered) ||
+                    customer.FullPhone.ToLowerInvariant().Contains(lowered));
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchDigits))
+            {
+                query = query.Where(customer =>
+                {
+                    var phoneDigits = new string($"{customer.DialCode}{customer.PhoneNumber}".Where(char.IsDigit).ToArray());
+                    return phoneDigits.Contains(searchDigits);
+                });
+            }
+
+            query = sortComboBox.SelectedIndex switch
+            {
+                1 => query.OrderByDescending(customer => customer.Name),
+                2 => query.OrderBy(customer => customer.Email),
+                3 => query.OrderByDescending(customer => customer.Email),
+                _ => query.OrderBy(customer => customer.Name)
+            };
+
+            var filtered = query.ToList();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)PageSize));
+            _currentPage = Math.Min(_currentPage, totalPages);
+
+            var pageItems = filtered
+                .Skip((_currentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToList();
+
+            _bindingSource.DataSource = new BindingList<Customer>(pageItems);
+            dataGridView1.DataSource = _bindingSource;
+
+            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
+            prevPageButton.Enabled = _currentPage > 1;
+            nextPageButton.Enabled = _currentPage < totalPages;
+        }
+
+        private void ChangePage(int delta)
+        {
+            _currentPage += delta;
+            ApplyFilters();
         }
     }
 }
