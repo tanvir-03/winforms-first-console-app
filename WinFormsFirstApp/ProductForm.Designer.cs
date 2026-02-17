@@ -88,7 +88,7 @@
             typeFilterLabel.AutoSize = true;
             typeFilterLabel.Location = new Point(610, 20);
             typeFilterLabel.Name = "typeFilterLabel";
-            typeFilterLabel.Size = new Size(41, 20);
+            typeFilterLabel.Size = new Size(40, 20);
             typeFilterLabel.TabIndex = 5;
             typeFilterLabel.Text = "Type";
             // 
@@ -104,9 +104,9 @@
             // sortLabel
             // 
             sortLabel.AutoSize = true;
-            sortLabel.Location = new Point(20, 50);
+            sortLabel.Location = new Point(20, 55);
             sortLabel.Name = "sortLabel";
-            sortLabel.Size = new Size(35, 20);
+            sortLabel.Size = new Size(36, 20);
             sortLabel.TabIndex = 7;
             sortLabel.Text = "Sort";
             // 
@@ -115,7 +115,7 @@
             sortComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
             sortComboBox.FormattingEnabled = true;
             sortComboBox.Items.AddRange(new object[] { "Name (A-Z)", "Name (Z-A)", "Quantity (Low-High)", "Quantity (High-Low)" });
-            sortComboBox.Location = new Point(60, 46);
+            sortComboBox.Location = new Point(60, 51);
             sortComboBox.Name = "sortComboBox";
             sortComboBox.Size = new Size(200, 28);
             sortComboBox.TabIndex = 8;
@@ -124,7 +124,7 @@
             // 
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Column1, Column3, Column4 });
-            dataGridView1.Location = new Point(20, 80);
+            dataGridView1.Location = new Point(20, 89);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 51;
             dataGridView1.Size = new Size(760, 320);
@@ -177,7 +177,7 @@
             pageLabel.AutoSize = true;
             pageLabel.Location = new Point(210, 420);
             pageLabel.Name = "pageLabel";
-            pageLabel.Size = new Size(88, 20);
+            pageLabel.Size = new Size(83, 20);
             pageLabel.TabIndex = 12;
             pageLabel.Text = "Page 1 of 1";
             // 

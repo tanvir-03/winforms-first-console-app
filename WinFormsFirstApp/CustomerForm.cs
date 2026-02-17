@@ -7,21 +7,32 @@ namespace WinFormsFirstApp
     public partial class CustomerForm : Form
     {
         private readonly CustomerRepository _repository;
-        private readonly BindingSource _bindingSource;
-        private readonly List<Customer> _allCustomers = new();
+        private readonly BindingSource _bindingSource = new();
+        private readonly System.Windows.Forms.Timer _searchDebounceTimer;
         private const int PageSize = 8;
         private int _currentPage = 1;
 
         public CustomerForm()
         {
             InitializeComponent();
-
             _repository = new CustomerRepository(new JsonDataStore());
-            _bindingSource = new BindingSource();
+
+            _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
+            _searchDebounceTimer.Tick += (s, e) =>
+            {
+                _searchDebounceTimer.Stop();
+                ApplyFilters(resetPage: true);
+            };
 
             ConfigureGrid();
+            dataGridView1.DataSource = _bindingSource;
+
             Shown += CustomerForm_Shown;
-            searchTextBox.TextChanged += (_, _) => ApplyFilters();
+            searchTextBox.TextChanged += (_, _) =>
+            {
+                _searchDebounceTimer.Stop();
+                _searchDebounceTimer.Start();
+            };
             sortComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
             prevPageButton.Click += (_, _) => ChangePage(-1);
             nextPageButton.Click += (_, _) => ChangePage(1);
@@ -29,26 +40,28 @@ namespace WinFormsFirstApp
 
         private void CustomerForm_Shown(object? sender, EventArgs e)
         {
-            try
+            ExecuteSafe(() =>
             {
                 _repository.Load();
-                LoadCustomersFromRepository();
                 sortComboBox.SelectedIndex = 0;
-                ApplyFilters(resetPage: true);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, $"Failed to load customers: {ex.Message}", "Load Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            }, "Failed to load customers");
         }
 
-        private void ConfigureGrid()
+        private void ApplyFilters(bool resetPage = false)
         {
-            dataGridView1.AutoGenerateColumns = false;
-            dataGridView1.ReadOnly = true;
-            dataGridView1.MultiSelect = false;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            if (resetPage) _currentPage = 1;
+
+            var filtered = _repository.GetFiltered(searchTextBox.Text, sortComboBox.SelectedIndex);
+            int totalCount = filtered.Count();
+            int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
+
+            var pageItems = filtered.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList();
+            _bindingSource.DataSource = new BindingList<Customer>(pageItems);
+
+            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
+            prevPageButton.Enabled = _currentPage > 1;
+            nextPageButton.Enabled = _currentPage < totalPages;
         }
 
         private void addCustomerButton_Click(object sender, EventArgs e)
@@ -56,149 +69,58 @@ namespace WinFormsFirstApp
             using var dialog = new CustomerDetailForm();
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Result != null)
             {
-                try
+                ExecuteSafe(() =>
                 {
                     _repository.Add(dialog.Result);
-                    LoadCustomersFromRepository();
                     ApplyFilters(resetPage: true);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(this, $"Failed to save customer: {ex.Message}", "Save Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                }, "Save Error");
             }
         }
 
         private void editCustomerButton_Click(object sender, EventArgs e)
         {
-            var selected = GetSelectedCustomer();
-            if (selected == null)
-            {
-                MessageBox.Show(this, "Select a customer to edit.", "No Selection",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
+            if (_bindingSource.Current is not Customer selected) return;
             using var dialog = new CustomerDetailForm(selected);
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Result != null)
             {
-                try
+                ExecuteSafe(() =>
                 {
                     _repository.Update(dialog.Result);
-                    LoadCustomersFromRepository();
                     ApplyFilters();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(this, $"Failed to update customer: {ex.Message}", "Save Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                }, "Update Error");
             }
         }
 
         private void deleteCustomerButton_Click(object sender, EventArgs e)
         {
-            var selected = GetSelectedCustomer();
-            if (selected == null)
+            if (_bindingSource.Current is not Customer selected) return;
+            if (MessageBox.Show("Delete selected customer?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
-                MessageBox.Show(this, "Select a customer to delete.", "No Selection",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            var confirm = MessageBox.Show(this, "Delete the selected customer?", "Confirm Delete",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (confirm == DialogResult.Yes)
-            {
-                try
+                ExecuteSafe(() =>
                 {
                     _repository.Delete(selected);
-                    LoadCustomersFromRepository();
                     ApplyFilters(resetPage: true);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(this, $"Failed to delete customer: {ex.Message}", "Delete Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                }, "Delete Error");
             }
-        }
-
-        private Customer? GetSelectedCustomer()
-        {
-            if (_bindingSource.Current is Customer current)
-            {
-                return _repository.Items.FirstOrDefault(item => item.Id == current.Id);
-            }
-
-            return null;
-        }
-
-        private void LoadCustomersFromRepository()
-        {
-            _allCustomers.Clear();
-            _allCustomers.AddRange(_repository.Items);
-        }
-
-        private void ApplyFilters(bool resetPage = false)
-        {
-            if (resetPage)
-            {
-                _currentPage = 1;
-            }
-
-            var query = _allCustomers.AsEnumerable();
-            var search = searchTextBox.Text.Trim();
-            var searchDigits = new string(search.Where(char.IsDigit).ToArray());
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var lowered = search.ToLowerInvariant();
-                query = query.Where(customer =>
-                    customer.Name.ToLowerInvariant().Contains(lowered) ||
-                    customer.Email.ToLowerInvariant().Contains(lowered) ||
-                    customer.Address.ToLowerInvariant().Contains(lowered) ||
-                    customer.FullPhone.ToLowerInvariant().Contains(lowered));
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchDigits))
-            {
-                query = query.Where(customer =>
-                {
-                    var phoneDigits = new string($"{customer.DialCode}{customer.PhoneNumber}".Where(char.IsDigit).ToArray());
-                    return phoneDigits.Contains(searchDigits);
-                });
-            }
-
-            query = sortComboBox.SelectedIndex switch
-            {
-                1 => query.OrderByDescending(customer => customer.Name),
-                2 => query.OrderBy(customer => customer.Email),
-                3 => query.OrderByDescending(customer => customer.Email),
-                _ => query.OrderBy(customer => customer.Name)
-            };
-
-            var filtered = query.ToList();
-            var totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)PageSize));
-            _currentPage = Math.Min(_currentPage, totalPages);
-
-            var pageItems = filtered
-                .Skip((_currentPage - 1) * PageSize)
-                .Take(PageSize)
-                .ToList();
-
-            _bindingSource.DataSource = new BindingList<Customer>(pageItems);
-            dataGridView1.DataSource = _bindingSource;
-
-            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
-            prevPageButton.Enabled = _currentPage > 1;
-            nextPageButton.Enabled = _currentPage < totalPages;
         }
 
         private void ChangePage(int delta)
         {
             _currentPage += delta;
             ApplyFilters();
+        }
+
+        private void ExecuteSafe(Action action, string errorTitle)
+        {
+            try { action(); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        }
+
+        private void ConfigureGrid()
+        {
+            dataGridView1.AutoGenerateColumns = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.ReadOnly = true;
         }
     }
 }
