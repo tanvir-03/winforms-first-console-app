@@ -451,5 +451,5 @@ FodyWeavers.xsd
 .sonarqube
 
 # sample data & docs
-data/
+sample_data/
 docs/
