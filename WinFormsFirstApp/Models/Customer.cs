@@ -11,4 +11,3 @@ namespace WinFormsFirstApp.Models
         public string FullPhone => $"{DialCode}{PhoneNumber}".Trim();
     }
 }
-

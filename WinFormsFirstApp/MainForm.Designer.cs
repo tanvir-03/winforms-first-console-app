@@ -70,4 +70,3 @@ namespace WinFormsFirstApp
         private ToolStripMenuItem productsMenuItem;
     }
 }
-

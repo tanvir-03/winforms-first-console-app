@@ -8,4 +8,3 @@ namespace WinFormsFirstApp.Models
         public int Quantity { get; set; }
     }
 }
-

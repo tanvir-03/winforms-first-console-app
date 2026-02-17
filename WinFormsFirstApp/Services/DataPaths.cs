@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-
 namespace WinFormsFirstApp.Services
 {
     public static class DataPaths
@@ -12,4 +9,3 @@ namespace WinFormsFirstApp.Services
         public static string ProductsFile => Path.Combine(DataDirectory, "products.json");
     }
 }
-
