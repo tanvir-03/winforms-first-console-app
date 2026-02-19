@@ -6,11 +6,13 @@ namespace WinFormsFirstApp
     public partial class CustomerDetailForm : Form
     {
         private readonly Customer? _original;
+        private readonly CustomerValidator _validator;
 
         public CustomerDetailForm(Customer? customer = null)
         {
             InitializeComponent();
             _original = customer;
+            _validator = new CustomerValidator();
 
             if (customer != null)
             {
@@ -43,10 +45,10 @@ namespace WinFormsFirstApp
                 PhoneNumber = phoneTextBox.Text.Trim()
             };
 
-            var errors = CustomerValidator.Validate(candidate);
-            if (errors.Count > 0)
+            var validationResult = _validator.Validate(candidate);
+            if (!validationResult.IsValid)
             {
-                ApplyErrors(errors);
+                ApplyErrors(validationResult);
                 return;
             }
 
@@ -59,29 +61,27 @@ namespace WinFormsFirstApp
             DialogResult = DialogResult.Cancel;
         }
 
-        private void ApplyErrors(IEnumerable<ValidationError> errors)
+        private void ApplyErrors(FluentValidation.Results.ValidationResult result)
         {
-            foreach (var error in errors)
+            foreach (var error in result.Errors)
             {
-                if (error.Field == nameof(Customer.Name))
+                switch (error.PropertyName)
                 {
-                    errorProvider.SetError(nameTextBox, error.Message);
-                }
-                else if (error.Field == nameof(Customer.Email))
-                {
-                    errorProvider.SetError(emailTextBox, error.Message);
-                }
-                else if (error.Field == nameof(Customer.Address))
-                {
-                    errorProvider.SetError(addressTextBox, error.Message);
-                }
-                else if (error.Field == nameof(Customer.DialCode))
-                {
-                    errorProvider.SetError(dialCodeComboBox, error.Message);
-                }
-                else if (error.Field == nameof(Customer.PhoneNumber))
-                {
-                    errorProvider.SetError(phoneTextBox, error.Message);
+                    case nameof(Customer.Name):
+                        errorProvider.SetError(nameTextBox, error.ErrorMessage);
+                        break;
+                    case nameof(Customer.Email):
+                        errorProvider.SetError(emailTextBox, error.ErrorMessage);
+                        break;
+                    case nameof(Customer.Address):
+                        errorProvider.SetError(addressTextBox, error.ErrorMessage);
+                        break;
+                    case nameof(Customer.DialCode):
+                        errorProvider.SetError(dialCodeComboBox, error.ErrorMessage);
+                        break;
+                    case nameof(Customer.PhoneNumber):
+                        errorProvider.SetError(phoneTextBox, error.ErrorMessage);
+                        break;
                 }
             }
         }

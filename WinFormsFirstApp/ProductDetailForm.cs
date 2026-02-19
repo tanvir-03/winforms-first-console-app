@@ -6,11 +6,13 @@ namespace WinFormsFirstApp
     public partial class ProductDetailForm : Form
     {
         private readonly Product? _original;
+        private readonly ProductValidator _validator;
 
         public ProductDetailForm(Product? product = null)
         {
             InitializeComponent();
             _original = product;
+            _validator = new ProductValidator();
 
             if (product != null)
             {
@@ -40,10 +42,10 @@ namespace WinFormsFirstApp
                 Quantity = quantity
             };
 
-            var errors = ProductValidator.Validate(candidate);
-            if (errors.Count > 0)
+            var validationResult = _validator.Validate(candidate);
+            if (!validationResult.IsValid)
             {
-                ApplyErrors(errors);
+                ApplyErrors(validationResult);
                 return;
             }
 
@@ -56,21 +58,21 @@ namespace WinFormsFirstApp
             DialogResult = DialogResult.Cancel;
         }
 
-        private void ApplyErrors(IEnumerable<ValidationError> errors)
+        private void ApplyErrors(FluentValidation.Results.ValidationResult result)
         {
-            foreach (var error in errors)
+            foreach (var error in result.Errors)
             {
-                if (error.Field == nameof(Product.Name))
+                switch (error.PropertyName)
                 {
-                    errorProvider.SetError(nameTextBox, error.Message);
-                }
-                else if (error.Field == nameof(Product.Type))
-                {
-                    errorProvider.SetError(typeComboBox, error.Message);
-                }
-                else if (error.Field == nameof(Product.Quantity))
-                {
-                    errorProvider.SetError(quantityTextBox, error.Message);
+                    case nameof(Product.Name):
+                        errorProvider.SetError(nameTextBox, error.ErrorMessage);
+                        break;
+                    case nameof(Product.Type):
+                        errorProvider.SetError(typeComboBox, error.ErrorMessage);
+                        break;
+                    case nameof(Product.Quantity):
+                        errorProvider.SetError(quantityTextBox, error.ErrorMessage);
+                        break;
                 }
             }
         }

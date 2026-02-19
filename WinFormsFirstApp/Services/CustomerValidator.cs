@@ -1,43 +1,29 @@
-using System.Text.RegularExpressions;
+using FluentValidation;
 using WinFormsFirstApp.Models;
 
 namespace WinFormsFirstApp.Services
 {
-    public static class CustomerValidator
+    public class CustomerValidator : AbstractValidator<Customer>
     {
-        private static readonly Regex EmailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
-        private static readonly Regex PhoneRegex = new(@"^\d{7,15}$", RegexOptions.Compiled);
-
-        public static List<ValidationError> Validate(Customer candidate)
+        public CustomerValidator()
         {
-            var errors = new List<ValidationError>();
+            RuleFor(c => c.Name)
+                .NotEmpty().WithMessage("Name is required.")
+                .Length(2, 100).WithMessage("Name must be between 2 and 100 characters.");
 
-            if (string.IsNullOrWhiteSpace(candidate.Name))
-            {
-                errors.Add(new ValidationError(nameof(candidate.Name), "Name is required."));
-            }
+            RuleFor(c => c.Email)
+                .NotEmpty().WithMessage("Email is required.")
+                .EmailAddress().WithMessage("A valid email address is required.");
 
-            if (string.IsNullOrWhiteSpace(candidate.Email) || !EmailRegex.IsMatch(candidate.Email))
-            {
-                errors.Add(new ValidationError(nameof(candidate.Email), "Valid email is required."));
-            }
+            RuleFor(c => c.Address)
+                .NotEmpty().WithMessage("Address is required.");
 
-            if (string.IsNullOrWhiteSpace(candidate.Address))
-            {
-                errors.Add(new ValidationError(nameof(candidate.Address), "Address is required."));
-            }
+            RuleFor(c => c.DialCode)
+                .NotEmpty().WithMessage("Dial code is required.");
 
-            if (string.IsNullOrWhiteSpace(candidate.DialCode))
-            {
-                errors.Add(new ValidationError(nameof(candidate.DialCode), "Dial code is required."));
-            }
-
-            if (string.IsNullOrWhiteSpace(candidate.PhoneNumber) || !PhoneRegex.IsMatch(candidate.PhoneNumber))
-            {
-                errors.Add(new ValidationError(nameof(candidate.PhoneNumber), "Phone number must be 7-15 digits."));
-            }
-
-            return errors;
+            RuleFor(c => c.PhoneNumber)
+                .NotEmpty().WithMessage("Phone number is required.")
+                .Matches(@"^\d{7,15}$").WithMessage("Phone number must be between 7 and 15 digits.");
         }
     }
 }

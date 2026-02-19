@@ -1,29 +1,22 @@
+using FluentValidation;
 using WinFormsFirstApp.Models;
 
 namespace WinFormsFirstApp.Services
 {
-    public static class ProductValidator
+    public class ProductValidator : AbstractValidator<Product>
     {
-        public static List<ValidationError> Validate(Product candidate)
+        public ProductValidator()
         {
-            var errors = new List<ValidationError>();
+            RuleFor(p => p.Name)
+                .NotEmpty().WithMessage("Name is required.")
+                .Length(2, 100).WithMessage("Name must be between 2 and 100 characters.");
 
-            if (string.IsNullOrWhiteSpace(candidate.Name))
-            {
-                errors.Add(new ValidationError(nameof(candidate.Name), "Name is required."));
-            }
+            RuleFor(p => p.Type)
+                .NotEmpty().WithMessage("Type is required.")
+                .NotEqual("All").WithMessage("Please select a valid type.");
 
-            if (string.IsNullOrWhiteSpace(candidate.Type))
-            {
-                errors.Add(new ValidationError(nameof(candidate.Type), "Type is required."));
-            }
-
-            if (candidate.Quantity <= 0)
-            {
-                errors.Add(new ValidationError(nameof(candidate.Quantity), "Quantity must be greater than 0."));
-            }
-
-            return errors;
+            RuleFor(p => p.Quantity)
+                .GreaterThan(0).WithMessage("Quantity must be greater than zero.");
         }
     }
 }

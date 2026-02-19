@@ -6,6 +6,15 @@ namespace WinFormsFirstApp.Tests
 {
     public sealed class ValidationTests
     {
+        private CustomerValidator _customerValidator;
+        private ProductValidator _productValidator;
+
+        public ValidationTests()
+        {
+            _customerValidator = new CustomerValidator();
+            _productValidator = new ProductValidator();
+        }
+
         [Fact]
         public void CustomerValidator_Rejects_Invalid_Fields()
         {
@@ -18,9 +27,9 @@ namespace WinFormsFirstApp.Tests
                 PhoneNumber = "12"
             };
 
-            var errors = CustomerValidator.Validate(customer);
+            var result = _customerValidator.Validate(customer);
 
-            Assert.True(errors.Count >= 5);
+            Assert.True(result.Errors.Count >= 5);
         }
 
         [Fact]
@@ -35,9 +44,9 @@ namespace WinFormsFirstApp.Tests
                 PhoneNumber = "01712345678"
             };
 
-            var errors = CustomerValidator.Validate(customer);
+            var result = _customerValidator.Validate(customer);
 
-            Assert.Equal(0, errors.Count);
+            Assert.Equal(0, result.Errors.Count);
         }
 
         [Fact]
@@ -50,9 +59,9 @@ namespace WinFormsFirstApp.Tests
                 Quantity = 0
             };
 
-            var errors = ProductValidator.Validate(product);
+            var result = _productValidator.Validate(product);
 
-            Assert.True(errors.Count >= 3);
+            Assert.True(result.Errors.Count >= 3);
         }
 
         [Fact]
@@ -65,9 +74,9 @@ namespace WinFormsFirstApp.Tests
                 Quantity = 10
             };
 
-            var errors = ProductValidator.Validate(product);
+            var result = _productValidator.Validate(product);
 
-            Assert.Equal(0, errors.Count);
+            Assert.Equal(0, result.Errors.Count);
         }
     }
 }
