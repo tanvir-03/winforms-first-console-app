@@ -24,15 +24,15 @@
             searchTextBox = new TextBox();
             sortLabel = new Label();
             sortComboBox = new ComboBox();
-            dataGridView1 = new DataGridView();
-            Column1 = new DataGridViewTextBoxColumn();
-            Column2 = new DataGridViewTextBoxColumn();
-            Column3 = new DataGridViewTextBoxColumn();
-            Column4 = new DataGridViewTextBoxColumn();
+            customerTable = new DataGridView();
+            customerName = new DataGridViewTextBoxColumn();
+            customerEmail = new DataGridViewTextBoxColumn();
+            customerAddress = new DataGridViewTextBoxColumn();
+            customerPhoneNumber = new DataGridViewTextBoxColumn();
             prevPageButton = new Button();
             nextPageButton = new Button();
             pageLabel = new Label();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)customerTable).BeginInit();
             SuspendLayout();
             // 
             // addCustomerButton
@@ -101,47 +101,47 @@
             sortComboBox.Size = new Size(120, 28);
             sortComboBox.TabIndex = 6;
             // 
-            // dataGridView1
+            // customerTable
             // 
-            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4 });
-            dataGridView1.Location = new Point(20, 60);
-            dataGridView1.Name = "dataGridView1";
-            dataGridView1.RowHeadersWidth = 51;
-            dataGridView1.Size = new Size(760, 340);
-            dataGridView1.TabIndex = 7;
+            customerTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            customerTable.Columns.AddRange(new DataGridViewColumn[] { customerName, customerEmail, customerAddress, customerPhoneNumber });
+            customerTable.Location = new Point(20, 60);
+            customerTable.Name = "customerTable";
+            customerTable.RowHeadersWidth = 51;
+            customerTable.Size = new Size(760, 340);
+            customerTable.TabIndex = 7;
             // 
-            // Column1
+            // customerName
             // 
-            Column1.DataPropertyName = "Name";
-            Column1.HeaderText = "Name";
-            Column1.MinimumWidth = 6;
-            Column1.Name = "Column1";
-            Column1.Width = 150;
+            customerName.DataPropertyName = "Name";
+            customerName.HeaderText = "Name";
+            customerName.MinimumWidth = 6;
+            customerName.Name = "customerName";
+            customerName.Width = 150;
             // 
-            // Column2
+            // customerEmail
             // 
-            Column2.DataPropertyName = "Email";
-            Column2.HeaderText = "Email";
-            Column2.MinimumWidth = 6;
-            Column2.Name = "Column2";
-            Column2.Width = 200;
+            customerEmail.DataPropertyName = "Email";
+            customerEmail.HeaderText = "Email";
+            customerEmail.MinimumWidth = 6;
+            customerEmail.Name = "customerEmail";
+            customerEmail.Width = 200;
             // 
-            // Column3
+            // customerAddress
             // 
-            Column3.DataPropertyName = "Address";
-            Column3.HeaderText = "Address";
-            Column3.MinimumWidth = 6;
-            Column3.Name = "Column3";
-            Column3.Width = 200;
+            customerAddress.DataPropertyName = "Address";
+            customerAddress.HeaderText = "Address";
+            customerAddress.MinimumWidth = 6;
+            customerAddress.Name = "customerAddress";
+            customerAddress.Width = 200;
             // 
-            // Column4
+            // customerPhoneNumber
             // 
-            Column4.DataPropertyName = "FullPhone";
-            Column4.HeaderText = "Phone";
-            Column4.MinimumWidth = 6;
-            Column4.Name = "Column4";
-            Column4.Width = 150;
+            customerPhoneNumber.DataPropertyName = "FullPhone";
+            customerPhoneNumber.HeaderText = "Phone";
+            customerPhoneNumber.MinimumWidth = 6;
+            customerPhoneNumber.Name = "customerPhoneNumber";
+            customerPhoneNumber.Width = 150;
             // 
             // prevPageButton
             // 
@@ -178,7 +178,7 @@
             Controls.Add(pageLabel);
             Controls.Add(nextPageButton);
             Controls.Add(prevPageButton);
-            Controls.Add(dataGridView1);
+            Controls.Add(customerTable);
             Controls.Add(sortComboBox);
             Controls.Add(sortLabel);
             Controls.Add(searchTextBox);
@@ -189,7 +189,7 @@
             Name = "CustomerForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Customers";
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)customerTable).EndInit();
             ResumeLayout(false);
         }
 
@@ -202,11 +202,11 @@
         private TextBox searchTextBox;
         private Label sortLabel;
         private ComboBox sortComboBox;
-        private DataGridView dataGridView1;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column3;
-        private DataGridViewTextBoxColumn Column4;
-        private DataGridViewTextBoxColumn Column2;
+        private DataGridView customerTable;
+        private DataGridViewTextBoxColumn customerName;
+        private DataGridViewTextBoxColumn customerAddress;
+        private DataGridViewTextBoxColumn customerPhoneNumber;
+        private DataGridViewTextBoxColumn customerEmail;
         private Button prevPageButton;
         private Button nextPageButton;
         private Label pageLabel;

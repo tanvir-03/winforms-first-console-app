@@ -4,35 +4,28 @@ using WinFormsFirstApp.Services;
 
 namespace WinFormsFirstApp
 {
-    public partial class ProductForm : Form
+    public partial class ProductForm : BaseForm
     {
-        private readonly ProductRepository _repository;
-        private readonly BindingSource _bindingSource = new();
-        private readonly System.Windows.Forms.Timer _searchDebounceTimer;
-        private const int PageSize = 8;
-        private int _currentPage = 1;
+        private readonly IProductRepository _repository;
 
-        public ProductForm()
+        public ProductForm() : base() { }
+
+        public ProductForm(ILogger logger, IProductRepository repository) : base(logger)
         {
             InitializeComponent();
-            _repository = new ProductRepository(new JsonDataStore());
+            _repository = repository;
 
-            _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
-            _searchDebounceTimer.Tick += (s, e) =>
+            SearchDebounceTimer.Tick += (s, e) =>
             {
-                _searchDebounceTimer.Stop();
+                SearchDebounceTimer.Stop();
                 ApplyFilters(resetPage: true);
             };
 
             ConfigureGrid();
-            dataGridView1.DataSource = _bindingSource;
+            productTable.DataSource = BindingSource;
 
             Shown += ProductForm_Shown;
-            searchTextBox.TextChanged += (_, _) =>
-            {
-                _searchDebounceTimer.Stop();
-                _searchDebounceTimer.Start();
-            };
+            searchTextBox.TextChanged += (_, _) => OnSearchTextChanged();
             typeFilterComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
             sortComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
             prevPageButton.Click += (_, _) => ChangePage(-1);
@@ -60,21 +53,24 @@ namespace WinFormsFirstApp
             else typeFilterComboBox.SelectedIndex = 0;
         }
 
-        private void ApplyFilters(bool resetPage = false)
+        protected override void ApplyFilters(bool resetPage = false)
         {
-            if (resetPage) _currentPage = 1;
+            if (resetPage) CurrentPage = 1;
 
             var filtered = _repository.GetFiltered(searchTextBox.Text, typeFilterComboBox.SelectedItem?.ToString() ?? "All", sortComboBox.SelectedIndex);
             int totalCount = filtered.Count();
-            int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
-            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
 
-            var pageItems = filtered.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList();
-            _bindingSource.DataSource = new BindingList<Product>(pageItems);
+            UpdatePaginationControls(totalCount, pageLabel, prevPageButton, nextPageButton);
 
-            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
-            prevPageButton.Enabled = _currentPage > 1;
-            nextPageButton.Enabled = _currentPage < totalPages;
+            var pageItems = GetPageItems(filtered);
+            BindingSource.DataSource = new BindingList<Product>(pageItems);
+        }
+
+        protected override void LoadData()
+        {
+            _repository.Load();
+            PopulateTypeFilter();
+            ApplyFilters(resetPage: true);
         }
 
         private void addProductButton_Click(object sender, EventArgs e)
@@ -93,7 +89,7 @@ namespace WinFormsFirstApp
 
         private void editProductButton_Click(object sender, EventArgs e)
         {
-            if (_bindingSource.Current is not Product selected) return;
+            if (BindingSource.Current is not Product selected) return;
             using var dialog = new ProductDetailForm(selected);
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Result != null)
             {
@@ -108,7 +104,7 @@ namespace WinFormsFirstApp
 
         private void deleteProductButton_Click(object sender, EventArgs e)
         {
-            if (_bindingSource.Current is not Product selected) return;
+            if (BindingSource.Current is not Product selected) return;
             if (MessageBox.Show("Delete this product?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
                 ExecuteSafe(() =>
@@ -120,23 +116,11 @@ namespace WinFormsFirstApp
             }
         }
 
-        private void ChangePage(int delta)
-        {
-            _currentPage += delta;
-            ApplyFilters();
-        }
-
-        private void ExecuteSafe(Action action, string errorTitle)
-        {
-            try { action(); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error); }
-        }
-
         private void ConfigureGrid()
         {
-            dataGridView1.AutoGenerateColumns = false;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.ReadOnly = true;
+            productTable.AutoGenerateColumns = false;
+            productTable.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            productTable.ReadOnly = true;
         }
     }
 }

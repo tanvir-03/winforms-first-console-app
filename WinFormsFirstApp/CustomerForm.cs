@@ -4,35 +4,28 @@ using WinFormsFirstApp.Services;
 
 namespace WinFormsFirstApp
 {
-    public partial class CustomerForm : Form
+    public partial class CustomerForm : BaseForm
     {
-        private readonly CustomerRepository _repository;
-        private readonly BindingSource _bindingSource = new();
-        private readonly System.Windows.Forms.Timer _searchDebounceTimer;
-        private const int PageSize = 8;
-        private int _currentPage = 1;
+        private readonly ICustomerRepository _repository;
 
-        public CustomerForm()
+        public CustomerForm() : base() { }
+
+        public CustomerForm(ILogger logger, ICustomerRepository repository) : base(logger)
         {
             InitializeComponent();
-            _repository = new CustomerRepository(new JsonDataStore());
+            _repository = repository;
 
-            _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
-            _searchDebounceTimer.Tick += (s, e) =>
+            SearchDebounceTimer.Tick += (s, e) =>
             {
-                _searchDebounceTimer.Stop();
+                SearchDebounceTimer.Stop();
                 ApplyFilters(resetPage: true);
             };
 
             ConfigureGrid();
-            dataGridView1.DataSource = _bindingSource;
+            customerTable.DataSource = BindingSource;
 
             Shown += CustomerForm_Shown;
-            searchTextBox.TextChanged += (_, _) =>
-            {
-                _searchDebounceTimer.Stop();
-                _searchDebounceTimer.Start();
-            };
+            searchTextBox.TextChanged += (_, _) => OnSearchTextChanged();
             sortComboBox.SelectedIndexChanged += (_, _) => ApplyFilters(resetPage: true);
             prevPageButton.Click += (_, _) => ChangePage(-1);
             nextPageButton.Click += (_, _) => ChangePage(1);
@@ -44,24 +37,26 @@ namespace WinFormsFirstApp
             {
                 _repository.Load();
                 sortComboBox.SelectedIndex = 0;
-            }, "Failed to load customers");
+            }, "Load Error");
         }
 
-        private void ApplyFilters(bool resetPage = false)
+        protected override void ApplyFilters(bool resetPage = false)
         {
-            if (resetPage) _currentPage = 1;
+            if (resetPage) CurrentPage = 1;
 
             var filtered = _repository.GetFiltered(searchTextBox.Text, sortComboBox.SelectedIndex);
             int totalCount = filtered.Count();
-            int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
-            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
 
-            var pageItems = filtered.Skip((_currentPage - 1) * PageSize).Take(PageSize).ToList();
-            _bindingSource.DataSource = new BindingList<Customer>(pageItems);
+            UpdatePaginationControls(totalCount, pageLabel, prevPageButton, nextPageButton);
 
-            pageLabel.Text = $"Page {_currentPage} of {totalPages}";
-            prevPageButton.Enabled = _currentPage > 1;
-            nextPageButton.Enabled = _currentPage < totalPages;
+            var pageItems = GetPageItems(filtered);
+            BindingSource.DataSource = new BindingList<Customer>(pageItems);
+        }
+
+        protected override void LoadData()
+        {
+            _repository.Load();
+            ApplyFilters(resetPage: true);
         }
 
         private void addCustomerButton_Click(object sender, EventArgs e)
@@ -79,7 +74,7 @@ namespace WinFormsFirstApp
 
         private void editCustomerButton_Click(object sender, EventArgs e)
         {
-            if (_bindingSource.Current is not Customer selected) return;
+            if (BindingSource.Current is not Customer selected) return;
             using var dialog = new CustomerDetailForm(selected);
             if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Result != null)
             {
@@ -93,7 +88,7 @@ namespace WinFormsFirstApp
 
         private void deleteCustomerButton_Click(object sender, EventArgs e)
         {
-            if (_bindingSource.Current is not Customer selected) return;
+            if (BindingSource.Current is not Customer selected) return;
             if (MessageBox.Show("Delete selected customer?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
                 ExecuteSafe(() =>
@@ -104,23 +99,11 @@ namespace WinFormsFirstApp
             }
         }
 
-        private void ChangePage(int delta)
-        {
-            _currentPage += delta;
-            ApplyFilters();
-        }
-
-        private void ExecuteSafe(Action action, string errorTitle)
-        {
-            try { action(); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error); }
-        }
-
         private void ConfigureGrid()
         {
-            dataGridView1.AutoGenerateColumns = false;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridView1.ReadOnly = true;
+            customerTable.AutoGenerateColumns = false;
+            customerTable.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            customerTable.ReadOnly = true;
         }
     }
 }

@@ -46,7 +46,7 @@ namespace WinFormsFirstApp.Tests
 
             var result = _customerValidator.Validate(customer);
 
-            Assert.Equal(0, result.Errors.Count);
+            Assert.Empty(result.Errors);
         }
 
         [Fact]
@@ -76,7 +76,7 @@ namespace WinFormsFirstApp.Tests
 
             var result = _productValidator.Validate(product);
 
-            Assert.Equal(0, result.Errors.Count);
+            Assert.Empty(result.Errors);
         }
     }
 }

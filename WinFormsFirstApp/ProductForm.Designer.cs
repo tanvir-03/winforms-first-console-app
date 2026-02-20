@@ -26,14 +26,15 @@
             typeFilterComboBox = new ComboBox();
             sortLabel = new Label();
             sortComboBox = new ComboBox();
-            dataGridView1 = new DataGridView();
-            Column1 = new DataGridViewTextBoxColumn();
-            Column3 = new DataGridViewTextBoxColumn();
-            Column4 = new DataGridViewTextBoxColumn();
+            productTable = new DataGridView();
             prevPageButton = new Button();
             nextPageButton = new Button();
             pageLabel = new Label();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            productName = new DataGridViewTextBoxColumn();
+            productType = new DataGridViewTextBoxColumn();
+            productQuantity = new DataGridViewTextBoxColumn();
+            ((System.ComponentModel.ISupportInitialize)BindingSource).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)productTable).BeginInit();
             SuspendLayout();
             // 
             // addProductButton
@@ -120,39 +121,15 @@
             sortComboBox.Size = new Size(200, 28);
             sortComboBox.TabIndex = 8;
             // 
-            // dataGridView1
+            // productTable
             // 
-            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Column1, Column3, Column4 });
-            dataGridView1.Location = new Point(20, 89);
-            dataGridView1.Name = "dataGridView1";
-            dataGridView1.RowHeadersWidth = 51;
-            dataGridView1.Size = new Size(760, 320);
-            dataGridView1.TabIndex = 9;
-            // 
-            // Column1
-            // 
-            Column1.DataPropertyName = "Name";
-            Column1.HeaderText = "Name";
-            Column1.MinimumWidth = 6;
-            Column1.Name = "Column1";
-            Column1.Width = 200;
-            // 
-            // Column3
-            // 
-            Column3.DataPropertyName = "Type";
-            Column3.HeaderText = "Type";
-            Column3.MinimumWidth = 6;
-            Column3.Name = "Column3";
-            Column3.Width = 200;
-            // 
-            // Column4
-            // 
-            Column4.DataPropertyName = "Quantity";
-            Column4.HeaderText = "Quantity";
-            Column4.MinimumWidth = 6;
-            Column4.Name = "Column4";
-            Column4.Width = 120;
+            productTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            productTable.Columns.AddRange(new DataGridViewColumn[] { productName, productType, productQuantity });
+            productTable.Location = new Point(20, 89);
+            productTable.Name = "productTable";
+            productTable.RowHeadersWidth = 51;
+            productTable.Size = new Size(760, 320);
+            productTable.TabIndex = 9;
             // 
             // prevPageButton
             // 
@@ -181,6 +158,30 @@
             pageLabel.TabIndex = 12;
             pageLabel.Text = "Page 1 of 1";
             // 
+            // productName
+            // 
+            productName.DataPropertyName = "Name";
+            productName.HeaderText = "Name";
+            productName.MinimumWidth = 6;
+            productName.Name = "productName";
+            productName.Width = 200;
+            // 
+            // productType
+            // 
+            productType.DataPropertyName = "Type";
+            productType.HeaderText = "Type";
+            productType.MinimumWidth = 6;
+            productType.Name = "productType";
+            productType.Width = 200;
+            // 
+            // productQuantity
+            // 
+            productQuantity.DataPropertyName = "Quantity";
+            productQuantity.HeaderText = "Quantity";
+            productQuantity.MinimumWidth = 6;
+            productQuantity.Name = "productQuantity";
+            productQuantity.Width = 120;
+            // 
             // ProductForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -189,7 +190,7 @@
             Controls.Add(pageLabel);
             Controls.Add(nextPageButton);
             Controls.Add(prevPageButton);
-            Controls.Add(dataGridView1);
+            Controls.Add(productTable);
             Controls.Add(sortComboBox);
             Controls.Add(sortLabel);
             Controls.Add(typeFilterComboBox);
@@ -202,8 +203,10 @@
             Name = "ProductForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Products";
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)BindingSource).EndInit();
+            ((System.ComponentModel.ISupportInitialize)productTable).EndInit();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -217,12 +220,12 @@
         private ComboBox typeFilterComboBox;
         private Label sortLabel;
         private ComboBox sortComboBox;
-        private DataGridView dataGridView1;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column3;
-        private DataGridViewTextBoxColumn Column4;
+        private DataGridView productTable;
         private Button prevPageButton;
         private Button nextPageButton;
         private Label pageLabel;
+        private DataGridViewTextBoxColumn productName;
+        private DataGridViewTextBoxColumn productType;
+        private DataGridViewTextBoxColumn productQuantity;
     }
 }

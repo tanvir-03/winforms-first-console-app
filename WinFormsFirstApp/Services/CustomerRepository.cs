@@ -1,31 +1,38 @@
-using System.ComponentModel;
 using WinFormsFirstApp.Models;
 
 namespace WinFormsFirstApp.Services
 {
-    public sealed class CustomerRepository
+    public sealed class CustomerRepository : BaseRepository<Customer>, ICustomerRepository
     {
-        private readonly JsonDataStore _dataStore;
-        private readonly List<Customer> _internalList = new();
+        public CustomerRepository(JsonDataStore dataStore, string filePath) : base(dataStore, filePath) { }
 
-        public CustomerRepository(JsonDataStore dataStore)
+        public override void Update(Customer updated)
         {
-            _dataStore = dataStore;
-            Items = new BindingList<Customer>();
+            var existing = InternalList.FirstOrDefault(c => c.Id == updated.Id);
+            if (existing != null)
+            {
+                existing.Name = updated.Name;
+                existing.Email = updated.Email;
+                existing.Address = updated.Address;
+                existing.DialCode = updated.DialCode;
+                existing.PhoneNumber = updated.PhoneNumber;
+                Save();
+            }
         }
 
-        public BindingList<Customer> Items { get; }
-
-        public void Load()
+        public override void Delete(Customer item)
         {
-            var stored = _dataStore.Load<List<Customer>>(DataPaths.CustomersFile) ?? new List<Customer>();
-            _internalList.Clear();
-            _internalList.AddRange(stored);
+            var existing = InternalList.FirstOrDefault(c => c.Id == item.Id);
+            if (existing != null)
+            {
+                InternalList.Remove(existing);
+                Save();
+            }
         }
 
         public IEnumerable<Customer> GetFiltered(string search, int sortIndex)
         {
-            var query = _internalList.AsEnumerable();
+            var query = InternalList.AsEnumerable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -43,33 +50,5 @@ namespace WinFormsFirstApp.Services
                 _ => query.OrderBy(c => c.Name)
             };
         }
-
-        public void Add(Customer customer)
-        {
-            _internalList.Add(customer);
-            Save();
-        }
-
-        public void Update(Customer updated)
-        {
-            var existing = _internalList.FirstOrDefault(c => c.Id == updated.Id);
-            if (existing != null)
-            {
-                existing.Name = updated.Name;
-                existing.Email = updated.Email;
-                existing.Address = updated.Address;
-                existing.DialCode = updated.DialCode;
-                existing.PhoneNumber = updated.PhoneNumber;
-                Save();
-            }
-        }
-
-        public void Delete(Customer customer)
-        {
-            var target = _internalList.FirstOrDefault(c => c.Id == customer.Id);
-            if (target != null) { _internalList.Remove(target); Save(); }
-        }
-
-        private void Save() => _dataStore.Save(DataPaths.CustomersFile, _internalList);
     }
 }
