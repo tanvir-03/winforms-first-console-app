@@ -20,7 +20,7 @@ namespace WinFormsFirstApp
         {
             if (_customerForm == null || _customerForm.IsDisposed)
             {
-                var repo = new CustomerRepository(_dataStore, Config.CustomersFile);
+                var repo = new CustomerRepository(_dataStore, Config.CustomersFile, _logger);
                 _customerForm = new CustomerForm(_logger, repo);
                 _customerForm.FormClosed += (_, _) => _customerForm = null;
                 _customerForm.Show(this);
@@ -35,7 +35,7 @@ namespace WinFormsFirstApp
         {
             if (_productForm == null || _productForm.IsDisposed)
             {
-                var repo = new ProductRepository(_dataStore, Config.ProductsFile);
+                var repo = new ProductRepository(_dataStore, Config.ProductsFile, _logger);
                 _productForm = new ProductForm(_logger, repo);
                 _productForm.FormClosed += (_, _) => _productForm = null;
                 _productForm.Show(this);

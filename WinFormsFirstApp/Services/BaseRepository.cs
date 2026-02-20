@@ -5,11 +5,13 @@ namespace WinFormsFirstApp.Services
         protected readonly JsonDataStore DataStore;
         protected readonly List<T> InternalList = new();
         protected readonly string FilePath;
+        protected readonly ILogger Logger;
 
-        protected BaseRepository(JsonDataStore dataStore, string filePath)
+        protected BaseRepository(JsonDataStore dataStore, string filePath, ILogger? logger = null)
         {
             DataStore = dataStore;
             FilePath = filePath;
+            Logger = logger;
         }
 
         public virtual void Load()
@@ -17,12 +19,14 @@ namespace WinFormsFirstApp.Services
             var stored = DataStore.Load<List<T>>(FilePath) ?? new List<T>();
             InternalList.Clear();
             InternalList.AddRange(stored);
+            Logger.LogInfo($"Loaded {InternalList.Count} {typeof(T).Name} items from {FilePath}");
         }
 
         public virtual void Add(T item)
         {
             InternalList.Add(item);
             Save();
+            Logger.LogInfo($"Added {typeof(T).Name} item to {FilePath}");
         }
 
         public virtual void Delete(T item)
@@ -33,6 +37,7 @@ namespace WinFormsFirstApp.Services
             {
                 InternalList.Remove(item);
                 Save();
+                Logger.LogInfo($"Deleted {typeof(T).Name} item from {FilePath}");
             }
         }
 
@@ -41,6 +46,7 @@ namespace WinFormsFirstApp.Services
         protected void Save()
         {
             DataStore.Save(FilePath, InternalList);
+            Logger.LogInfo($"Saved {InternalList.Count} {typeof(T).Name} items to {FilePath}");
         }
     }
 }

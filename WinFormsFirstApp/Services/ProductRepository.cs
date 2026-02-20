@@ -4,7 +4,16 @@ namespace WinFormsFirstApp.Services
 {
     public sealed class ProductRepository : BaseRepository<Product>, IProductRepository
     {
-        public ProductRepository(JsonDataStore dataStore, string filePath) : base(dataStore, filePath) { }
+        public ProductRepository(
+            JsonDataStore dataStore,
+            string filePath,
+            ILogger? logger = null) : base(dataStore, filePath, logger) { }
+
+        public override void Add(Product item)
+        {
+            base.Add(item);
+            Logger.LogInfo($"Added Product {item.Id} - {item.Name}");
+        }
 
         public override void Update(Product updated)
         {
@@ -15,6 +24,7 @@ namespace WinFormsFirstApp.Services
                 existing.Type = updated.Type;
                 existing.Quantity = updated.Quantity;
                 Save();
+                Logger.LogInfo($"Updated Product {updated.Id} - {updated.Name}");
             }
         }
 
@@ -25,6 +35,7 @@ namespace WinFormsFirstApp.Services
             {
                 InternalList.Remove(existing);
                 Save();
+                Logger.LogInfo($"Deleted Product {existing.Id} - {existing.Name}");
             }
         }
 

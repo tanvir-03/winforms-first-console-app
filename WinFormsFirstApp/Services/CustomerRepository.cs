@@ -4,7 +4,16 @@ namespace WinFormsFirstApp.Services
 {
     public sealed class CustomerRepository : BaseRepository<Customer>, ICustomerRepository
     {
-        public CustomerRepository(JsonDataStore dataStore, string filePath) : base(dataStore, filePath) { }
+        public CustomerRepository(
+            JsonDataStore dataStore,
+            string filePath,
+            ILogger? logger = null) : base(dataStore, filePath, logger) { }
+
+        public override void Add(Customer item)
+        {
+            base.Add(item);
+            Logger.LogInfo($"Added Customer {item.Id} - {item.Name}");
+        }
 
         public override void Update(Customer updated)
         {
@@ -17,6 +26,7 @@ namespace WinFormsFirstApp.Services
                 existing.DialCode = updated.DialCode;
                 existing.PhoneNumber = updated.PhoneNumber;
                 Save();
+                Logger.LogInfo($"Updated Customer {updated.Id} - {updated.Name}");
             }
         }
 
@@ -27,6 +37,7 @@ namespace WinFormsFirstApp.Services
             {
                 InternalList.Remove(existing);
                 Save();
+                Logger.LogInfo($"Deleted Customer {existing.Id} - {existing.Name}");
             }
         }
 

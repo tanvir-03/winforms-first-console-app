@@ -52,7 +52,7 @@ namespace WinFormsFirstApp.Services
             get
             {
                 var file = _configuration["DataSettings:LogFilePath"];
-                if (!string.IsNullOrWhiteSpace(file)) return Path.GetFullPath(file);
+                if (!string.IsNullOrWhiteSpace(file)) return Path.Combine(DataDirectory, file);
                 return null;
             }
         }
