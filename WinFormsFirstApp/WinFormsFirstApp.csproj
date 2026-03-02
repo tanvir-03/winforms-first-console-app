@@ -22,8 +22,8 @@
     </None>
   </ItemGroup>
 
-  <Target Name="BuildNativeDiscount" BeforeTargets="PreBuildEvent" Condition="'$(BuildingInsideVisualStudio)' == 'true'">
-    <Exec Command="&quot;$(MSBuildBinPath)\MSBuild.exe&quot; &quot;$(MSBuildProjectDirectory)\..\NativeDiscount\NativeDiscount.vcxproj&quot; /t:Build /p:Configuration=$(Configuration) /p:Platform=x64" />
+  <Target Name="BuildNativeDiscountCli" BeforeTargets="PreBuildEvent" Condition="'$(BuildingInsideVisualStudio)' == 'true'">
+    <Exec Command="&quot;$(MSBuildBinPath)\MSBuild.exe&quot; &quot;$(MSBuildProjectDirectory)\..\NativeDiscountCli\NativeDiscountCli.vcxproj&quot; /t:Build /p:Configuration=$(Configuration) /p:Platform=x64" />
   </Target>
 
 </Project>

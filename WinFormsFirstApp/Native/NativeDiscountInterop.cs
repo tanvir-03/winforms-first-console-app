@@ -1,31 +1,30 @@
-using System.Runtime.InteropServices;
+using System.Reflection;
 
 namespace WinFormsFirstApp.Native
 {
     internal static class NativeDiscountInterop
     {
-        [DllImport("NativeDiscount.dll", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        private static extern int CalculateDiscountPercent(int quantity);
-
         public static int GetDiscountPercent(int quantity)
         {
             try
             {
-                return CalculateDiscountPercent(quantity);
+                var bridgePath = Path.Combine(AppContext.BaseDirectory, "NativeDiscountCli.dll");
+                var assembly = Assembly.LoadFrom(bridgePath);
+                var bridgeType = assembly.GetType("NativeDiscountCli.DiscountBridge");
+                var method = bridgeType?.GetMethod("GetDiscountPercent", BindingFlags.Public | BindingFlags.Static);
+
+                if (method is null)
+                {
+                    throw new MissingMethodException("NativeDiscountCli.DiscountBridge.GetDiscountPercent(int) was not found.");
+                }
+
+                var result = method.Invoke(null, new object[] { quantity });
+                return Convert.ToInt32(result);
             }
-            catch (DllNotFoundException ex)
+            catch (FileNotFoundException ex)
             {
                 MessageBox.Show(
-                    $"NativeDiscount.dll not found. Build the NativeDiscount project first.\n\nDetails: {ex.Message}",
-                    "Native Discount Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return 0;
-            }
-            catch (EntryPointNotFoundException ex)
-            {
-                MessageBox.Show(
-                    $"Native function entry point was not found.\n\nDetails: {ex.Message}",
+                    $"NativeDiscountCli.dll not found. Build the NativeDiscountCli project first.\n\nDetails: {ex.Message}",
                     "Native Discount Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -34,7 +33,16 @@ namespace WinFormsFirstApp.Native
             catch (BadImageFormatException ex)
             {
                 MessageBox.Show(
-                    $"NativeDiscount.dll architecture mismatch. Ensure both app and native DLL are x64.\n\nDetails: {ex.Message}",
+                    $"NativeDiscountCli.dll architecture mismatch. Ensure app and C++/CLI DLL are both x64.\n\nDetails: {ex.Message}",
+                    "Native Discount Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Failed to execute C++/CLI discount bridge.\n\nDetails: {ex.Message}",
                     "Native Discount Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
