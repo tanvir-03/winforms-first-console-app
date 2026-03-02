@@ -1,4 +1,5 @@
 using WinFormsFirstApp.Models;
+using WinFormsFirstApp.Native;
 using WinFormsFirstApp.Services;
 
 namespace WinFormsFirstApp
@@ -47,6 +48,17 @@ namespace WinFormsFirstApp
             {
                 ApplyErrors(validationResult);
                 return;
+            }
+
+            var discountPercent = NativeDiscountInterop.GetDiscountPercent(candidate.Quantity);
+            if (discountPercent > 0)
+            {
+                MessageBox.Show(
+                    this,
+                    $"Native discount for quantity {candidate.Quantity}: {discountPercent}%",
+                    "Discount",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
 
             Result = candidate;
