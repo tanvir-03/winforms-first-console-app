@@ -10,7 +10,13 @@ namespace WinFormsFirstApp.Services
 
         public FileLogger()
         {
-            _filePath = Config.LogFilePath ?? Path.Combine(Config.DataDirectory, "app.log");
+            _filePath = Config.LogFilePath;
+
+            var logDir = Path.GetDirectoryName(_filePath);
+            if (!string.IsNullOrEmpty(logDir) && !Directory.Exists(logDir))
+            {
+                Directory.CreateDirectory(logDir);
+            }
         }
 
         public void LogInfo(string message)

@@ -16,44 +16,16 @@ namespace WinFormsFirstApp.Services
             _configuration = builder.Build();
         }
 
-        public static string DataDirectory
+        public static string LogFilePath
         {
             get
             {
-                var dir = _configuration["DataSettings:DataDirectory"];
-                if (string.IsNullOrWhiteSpace(dir))
+                var v = _configuration["LogSettings:LogFilePath"];
+                if (!string.IsNullOrWhiteSpace(v))
                 {
-                     return Path.Combine(AppContext.BaseDirectory, "data");
+                    return Path.IsPathRooted(v) ? v : Path.Combine(AppContext.BaseDirectory, v);
                 }
-                return Path.IsPathRooted(dir) ? dir : Path.Combine(AppContext.BaseDirectory, dir);
-            }
-        }
-
-        public static string CustomersFile
-        {
-            get
-            {
-                var file = _configuration["DataSettings:CustomersFile"] ?? "customers.json";
-                return Path.Combine(DataDirectory, file);
-            }
-        }
-
-        public static string ProductsFile
-        {
-            get
-            {
-                var file = _configuration["DataSettings:ProductsFile"] ?? "products.json";
-                return Path.Combine(DataDirectory, file);
-            }
-        }
-
-        public static string? LogFilePath
-        {
-            get
-            {
-                var file = _configuration["DataSettings:LogFilePath"];
-                if (!string.IsNullOrWhiteSpace(file)) return Path.Combine(DataDirectory, file);
-                return null;
+                return Path.Combine(AppContext.BaseDirectory, "data", "app.log");
             }
         }
 
@@ -74,6 +46,24 @@ namespace WinFormsFirstApp.Services
                 var v = _configuration["PaginationSettings:InitialPage"];
                 if (int.TryParse(v, out var n) && n > 0) return n;
                 return 1;
+            }
+        }
+
+        public static string ConnectionString
+        {
+            get
+            {
+                var configConnection = _configuration["DatabaseSettings:Connection"];
+                if (!string.IsNullOrWhiteSpace(configConnection))
+                {
+                    return configConnection;
+                }
+
+                throw new InvalidOperationException(
+                    "MySQL connection string not configured. " +
+                    "Set 'DatabaseSettings:Connection' in appsettings.json or " +
+                    "set environment variable WF_APP_DB_CONNECTION " +
+                    "(e.g., 'Server=localhost;Database=wfapp;User=root;Password=your_password;')");
             }
         }
     }

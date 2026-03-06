@@ -4,10 +4,7 @@ namespace WinFormsFirstApp.Services
 {
     public sealed class CustomerRepository : BaseRepository<Customer>, ICustomerRepository
     {
-        public CustomerRepository(
-            JsonDataStore dataStore,
-            string filePath,
-            ILogger? logger = null) : base(dataStore, filePath, logger) { }
+        public CustomerRepository(ILogger? logger = null) : base(logger) { }
 
         public override void Add(Customer item)
         {

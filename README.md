@@ -1,53 +1,81 @@
-# WinFormsFirstApp
+﻿# WinFormsFirstApp
 
-Simple WinForms sample application targeting .NET 8 that demonstrates basic CRUD forms for `Customer` and `Product` models and uses a small JSON file data store.
+A modern WinForms application targeting **.NET 8** that demonstrates CRUD operations for Customer and Product data. All data is stored in **MySQL database**. Logs are saved to files for diagnostics.
 
-Project layout
+## Architecture
 
-- `WinFormsFirstApp/` — WinForms application (forms, models, services).
-- `WinFormsFirstApp.Tests/` — unit tests for validation logic (now using xUnit).
+WinForms UI -> Repository Pattern -> MySQL Database (Customers, Products)
+Logging: FileLogger -> data/app.log
 
-Getting started
+## Quick Start
 
-1. Open the solution in Visual Studio 2022/2026 or run `dotnet` commands (requires .NET 8 SDK).
-2. Restore NuGet packages and build:
+### 1. Create MySQL Database
 
-   `dotnet restore`
-   `dotnet build`
+Execute the SQL script in WinFormsFirstApp/Database/init_mysql.txt using MySQL
 
-Running the app
+### 2. Configure Connection String
 
-- From Visual Studio: set `WinFormsFirstApp` as the startup project and run.
-- From command line:
+Edit WinFormsFirstApp/appsettings.json:
 
-  `dotnet run --project WinFormsFirstApp`
+`json
+{
+  "DatabaseSettings": {
+    "Connection": "Server=localhost;Database=wfapp;User=root;Password=your_password;"
+  },
+  "LogSettings": {
+    "LogFilePath": "data/app.log"
+  },
+  "PaginationSettings": {
+    "PageSize": 8,
+    "InitialPage": 1
+  }
+}
+`
 
-Data storage
+### 3. Build and Run
 
-The app stores data as JSON files in a `data` directory located next to the app base directory. Paths are defined in `WinFormsFirstApp/Services/DataPaths.cs`:
+`
+dotnet restore
+dotnet build
+dotnet run --project WinFormsFirstApp
+`
 
-- `customers.json` — customers list
-- `products.json` — products list
+## Features
 
-If the `data` folder or files do not exist, the app will create them on first run.
+✅ MySQL Database Support (all data stored in MySQL)
+✅ CRUD Operations (Create, Read, Update, Delete)
+✅ Search and Filtering with Pagination
+✅ File-based Logging to data/app.log
+✅ Configuration via appsettings.json
+✅ Environment Variable Overrides
+✅ Unit Tests (xUnit + Moq)
 
-Tests
+## Configuration (appsettings.json)
 
-- Tests are in `WinFormsFirstApp.Tests`. They use `xUnit` and include validation tests for `Customer` and `Product` validators.
-- Ensure the following packages are referenced in the test project:
+- DatabaseSettings:Connection - MySQL connection string
+- LogSettings:LogFilePath - Log file location
+- PaginationSettings:PageSize - Items per page
+- PaginationSettings:InitialPage - Starting page
 
-  - `xunit`
-  - `xunit.runner.visualstudio`
+## Troubleshooting
 
-Run tests:
+1. If connection fails:
+   - Verify MySQL is running
+   - Check connection string in appsettings.json
+   - Ensure database 'wfapp' exists
 
-`dotnet test`
+2. If tables not found:
+   - Run WinFormsFirstApp/Database/init_mysql.txt script
 
-Notes
+3. Check logs:
+   - View data/app.log for operation details and errors
 
-- Tests were migrated from MSTest to xUnit (see `ValidationTests.cs`).
-- Target framework: `.NET 8`.
+## Requirements
 
-License and contribution
+- .NET 8 SDK
+- MySQL 5.7 or later
+- Visual Studio 2022 or VS Code
 
-This repository is a small sample — feel free to open issues or pull requests with improvements.
+---
+Target Framework: .NET 8
+Database: MySQL 5.7+

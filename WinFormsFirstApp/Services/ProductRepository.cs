@@ -4,10 +4,7 @@ namespace WinFormsFirstApp.Services
 {
     public sealed class ProductRepository : BaseRepository<Product>, IProductRepository
     {
-        public ProductRepository(
-            JsonDataStore dataStore,
-            string filePath,
-            ILogger? logger = null) : base(dataStore, filePath, logger) { }
+        public ProductRepository(ILogger? logger = null) : base(logger) { }
 
         public override void Add(Product item)
         {
