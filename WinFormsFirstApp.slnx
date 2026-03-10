@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="NativeDiscountCliTests/NativeDiscountCliTests.vcxproj" />
   <Project Path="WinFormsFirstApp/WinFormsFirstApp.csproj" />
   <Project Path="WinFormsFirstApp.Tests/WinFormsFirstApp.Tests.csproj" />
 </Solution>

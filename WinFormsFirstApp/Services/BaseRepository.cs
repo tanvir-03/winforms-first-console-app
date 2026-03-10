@@ -46,6 +46,8 @@ namespace WinFormsFirstApp.Services
 
         public abstract void Update(T item);
 
+        public IEnumerable<T> GetAll() => InternalList.AsReadOnly();
+
         protected void Save()
         {
             //DataStore.Save(FilePath, InternalList);
